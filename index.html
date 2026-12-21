@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory | Stockroom</title>
+    <script>
+        if (localStorage.getItem("inventoryTheme") === "dark") {
+            document.documentElement.dataset.theme = "dark";
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <svg hidden xmlns="http://www.w3.org/2000/svg">
+        <symbol id="box" viewBox="0 0 24 24">
+            <path d="M3 7 12 2l9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v4"/>
+        </symbol>
+    </svg>
+    <header><div class="wrap bar">
+        <details id="navigation">
+            <summary aria-label="Navigation">
+                <svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+            </summary>
+            <nav class="panel" aria-label="Main">
+                <a href="#overview"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Overview</a>
+                <a href="#products"><svg><use href="#box"/></svg>Products</a>
+                <a href="#supplies"><svg viewBox="0 0 24 24"><path d="M4 8h16v13H4zM3 4h18v4H3zM9 12h6"/></svg>Supplies</a>
+                <a href="#stock"><svg viewBox="0 0 24 24"><path d="M3 3v18M21 3v18M3 11h18M3 20h18M6 11V5h6v6M11 20v-6h7v6"/></svg>Stock</a>
+                <a href="#sales"><svg viewBox="0 0 24 24"><path d="M4 20V10m8 10V4m8 16v-7"/></svg>Sales</a>
+            </nav>
+        </details>
+        <a class="brand" href="#overview"><span><svg><use href="#box"/></svg></span>Stockroom</a>
+        <button id="settings" aria-label="Settings" aria-haspopup="dialog" title="Settings">
+            <svg viewBox="0 0 24 24"><path d="M10 2h4l.6 2.5 2 .9L19 4.2l2.1 3.6-1.9 1.8v4.8l1.9 1.8-2.1 3.6-2.4-1.2-2 .9L14 22h-4l-.6-2.5-2-.9L5 19.8l-2.1-3.6 1.9-1.8V9.6L2.9 7.8 5 4.2l2.4 1.2 2-.9Z"/><circle cx="12" cy="12" r="3.4"/></svg>
+        </button>
+    </div></header>
+    <main class="wrap">
+        <section data-page="overview">
+            <h1>Overview</h1>
+            <div class="stats">
+                <div class="panel"><span><svg><use href="#box"/></svg></span><div>Products<strong id="count"></strong></div></div>
+                <div class="panel"><span><svg viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg></span><div>Units in stock<strong id="units"></strong></div></div>
+                <div class="panel"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M15 8h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9m3-10v2m0 8v2"/></svg></span><div>Total stock cost<strong id="cost"></strong></div></div>
+            </div>
+        </section>
+        <section data-page="products" hidden>
+            <h1>Products</h1>
+            <section class="panel editor">
+                <h2 id="editorTitle">New product</h2>
+                <div class="fields">
+                    <label>Product name<input type="text" id="productName" placeholder="Enter product name"></label>
+                    <label>Selling price<span class="money"><input type="number" step="any" id="sellingPrice" placeholder="0.00"></span></label>
+                    <label>Product cost<span class="money"><input type="number" step="any" id="productCost" placeholder="0.00"></span></label>
+                    <label>Shipping per unit<span class="money"><input type="number" min="0" step="0.01" id="shippingCost" placeholder="0.00"></span></label>
+                    <label>Stock quantity<input type="number" id="stockQuantity" placeholder="0"></label>
+                </div>
+                <div class="actions">
+                    <button id="clearAllBtn">Clear All</button>
+                    <button id="cancelEditBtn" hidden>Cancel Edit</button>
+                    <button id="addProductBtn">Add Product</button>
+                </div>
+            </section>
+            <section class="panel list">
+                <h2>Product list</h2>
+                <div class="row headings"><div>Product name</div><div>Selling price</div><div>Product cost</div><div>Shipping</div><div>Stock</div><div>Actions</div></div>
+                <div id="productList"></div>
+                <div id="empty"><span><svg><use href="#box"/></svg></span><b>No products yet</b>Add your first product above to start tracking stock.</div>
+            </section>
+            <section class="panel editor">
+                <h2>Fixed monthly expenses</h2>
+                <p>Each expense applies every month from its start through its last month, even without sales. Leave the last month blank for ongoing costs.</p>
+                <form id="expenseForm">
+                    <div class="fields">
+                        <label>Expense name<input id="expenseName" required placeholder="e.g. Store subscription"></label>
+                        <label>Monthly amount<span class="money"><input type="number" id="expenseAmount" required min="0.01" step="0.01" placeholder="0.00"></span></label>
+                        <label>Start month<input type="month" id="expenseStart" required pattern="[0-9]{4}-(0[1-9]|1[0-2])" placeholder="YYYY-MM"></label>
+                        <label>Last month (optional)<input type="month" id="expenseEnd" pattern="[0-9]{4}-(0[1-9]|1[0-2])" placeholder="YYYY-MM"></label>
+                    </div>
+                    <div class="actions">
+                        <button type="button" id="cancelExpense" hidden>Cancel</button>
+                        <button id="saveExpense">Add Expense</button>
+                    </div>
+                </form>
+                <div id="expenseList"></div>
+            </section>
+        </section>
+        <section data-page="supplies" hidden>
+            <h1>Supplies</h1>
+            <form class="panel editor" id="supplyForm">
+                <h2 id="supplyTitle">New supply</h2>
+                <p>Starting stock and restocks count as purchases. Changing the unit cost only affects future purchases.</p>
+                <div class="fields">
+                    <label>Item name<input id="supplyName" required placeholder="e.g. Toilet paper"></label>
+                    <label>Supply type<input id="supplyType" list="supplyTypes" required placeholder="Choose or enter a type"></label>
+                    <datalist id="supplyTypes">
+                        <option value="Restroom"></option><option value="Cleaning"></option>
+                        <option value="Office"></option><option value="Packaging"></option>
+                        <option value="Kitchen"></option><option value="Other"></option>
+                    </datalist>
+                    <label>Unit cost<span class="money"><input id="supplyCost" type="number" min="0" step="0.01" required placeholder="0.00"></span></label>
+                    <label id="startingQty">Starting quantity<input id="supplyQty" type="number" min="0" step="1" value="0" required></label>
+                </div>
+                <div class="actions">
+                    <button id="cancelSupply" type="button" hidden>Cancel</button>
+                    <button id="saveSupply">Add supply</button>
+                </div>
+            </form>
+            <section class="panel editor">
+                <h2>Supply list</h2>
+                <p>Adjust quantities in <a href="#stock" id="manageSupplyStock">Stock → Supplies</a>.</p>
+                <div id="supplyList"></div>
+            </section>
+        </section>
+        <section data-page="stock" hidden>
+            <h1>Stock</h1>
+            <div id="stockTabs" role="group" aria-label="Stock type">
+                <button id="productTab" aria-pressed="true">Products</button>
+                <button id="supplyTab" aria-pressed="false">Supplies</button>
+            </div>
+            <section class="panel editor">
+                <h2 id="stockTitle">Product stock</h2>
+                <p>Use a shortcut or enter a change such as +12 or -3. Adjustments do not record sales.</p>
+                <p id="supplyHint" hidden>Adding stock records a purchase at the current unit cost. Using supplies incurs no further cost. <a href="#supplies">Manage supplies</a></p>
+                <div id="stockList"></div>
+            </section>
+            <template id="stockTemplate">
+                <article class="stockItem">
+                    <div class="stockIdentity">
+                        <h3></h3>
+                        <output></output>
+                    </div>
+                    <div class="steps"></div>
+                    <form class="stockCustom">
+                        <input type="text" pattern="[+\-]?[0-9]+" required placeholder="+ or − amount" title="Enter a whole number, such as +12 or -3">
+                        <button>Apply</button>
+                    </form>
+
+                </article>
+            </template>
+        </section>
+        <section data-page="sales" hidden>
+            <h1>Sales</h1>
+            <form id="saleForm" class="panel editor">
+                <h2>Record a sale</h2>
+                <div class="fields">
+                    <label>Product<select id="saleProduct" required></select></label>
+                    <label>Sale date<input id="saleDate" type="date" required></label>
+                    <label>Units sold<input id="saleQuantity" type="number" required min="1" step="1" value="1"></label>
+                    <button id="recordSale">Record Sale</button>
+                </div>
+                <small id="saleHint"></small>
+                <div role="status" id="saleStatus"></div>
+            </form>
+            <section class="panel editor">
+                <h2>All-time sales</h2>
+                <div class="salesGrid">
+                    <div>Total units sold<strong id="sold"></strong></div>
+                    <div>Shipping<strong id="shippingTotal"></strong></div>
+                    <div>Fixed expenses<strong id="fixedTotal"></strong></div>
+                    <div>Supply purchases<strong id="supplyTotal"></strong></div>
+                    <div>Net profit<strong id="profit"></strong></div>
+                </div>
+                <h2>Monthly breakdown</h2>
+                <div id="monthlySales"></div>
+            </section>
+            <section class="panel editor" id="performance">
+                <div class="graphHeading">
+                    <h2>Sales performance</h2>
+                    <select id="graphRange" aria-label="Graph date range">
+                        <option value="all">All time</option>
+                        <option value="year">Year</option>
+                        <option value="month">Month</option>
+                        <option value="week">Week</option>
+                        <option value="day">Day</option>
+                        <option value="custom">Custom range</option>
+                    </select>
+                    <details id="filterMenu">
+                        <summary aria-label="Filter products" title="Filter products">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7Z"/></svg>
+                        </summary>
+                        <div class="panel filterDropdown">
+                            <div class="filterHeading">Products <small id="filterCount"></small></div>
+                            <div class="filterActions">
+                                <button id="selectAll">Select all</button>
+                                <button id="deselectAll">Deselect all</button>
+                            </div>
+                            <div id="productFilters" role="group" aria-label="Filter chart by product"></div>
+                        </div>
+                    </details>
+                </div>
+                <div id="period">
+                    <button id="previousPeriod" aria-label="Previous period" hidden>‹</button>
+                    <output id="rangeLabel"></output>
+                    <button id="nextPeriod" aria-label="Next period" hidden>›</button>
+                </div>
+                <div id="customRange" hidden>
+                    <label>From<input type="date" id="rangeStart" required></label>
+                    <label>Through<input type="date" id="rangeEnd" required></label>
+                </div>
+                <div id="metrics" role="group" aria-label="Daily graph metric">
+                    <button data-key="profit" aria-pressed="true">Profit <output></output></button>
+                    <button data-key="revenue" aria-pressed="false">Revenue <output></output></button>
+                    <button data-key="shipping" aria-pressed="false">Shipping costs <output></output></button>
+                    <button data-key="cost" aria-pressed="false">Product costs <output></output></button>
+                    <button data-key="units" aria-pressed="false">Units sold <output></output></button>
+                </div>
+                <div id="metricSummary" aria-live="polite" aria-atomic="true">
+                    <div id="metricLabel"></div>
+                    <strong id="metricTotal"></strong>
+                </div>
+                <div id="dailySales"></div>
+                <p>Profit here deducts product and shipping costs. Monthly and all-time net profit on the Sales page also deduct supply purchases and fixed expenses.</p>
+            </section>
+            <section class="panel editor" id="history" hidden>
+                <h2>Sales history</h2>
+                <div id="saleList"></div>
+            </section>
+        </section>
+    </main>
+    <dialog id="saleEditor" aria-labelledby="editSaleTitle">
+        <form id="editSaleForm">
+            <h2 id="editSaleTitle">Edit sale</h2>
+            <label>Product<select name="product" required></select></label>
+            <small id="editStockHint"></small>
+            <label>Sale date<input name="date" type="date" required></label>
+            <label>Units sold<input name="quantity" type="number" min="1" step="1" required></label>
+            <label>Sale price per unit ($)<input name="price" type="number" min="0" step="any" required></label>
+            <label>Product cost per unit ($)<input name="cost" type="number" min="0" step="any" required></label>
+            <label>Shipping per unit ($)<input name="shipping" type="number" min="0" step="any" required></label>
+            <small>Prices and costs apply only to this sale.</small>
+            <div class="actions">
+                <button type="button" id="cancelSale">Cancel</button>
+                <button id="saveSale">Save changes</button>
+            </div>
+        </form>
+    </dialog>
+    <dialog aria-label="Settings" id="menu">
+        <div class="bar">
+            <h2>Settings</h2>
+            <button id="close" aria-label="Close settings"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        </div>
+        <label class="bar">Appearance
+            <select id="theme">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+            </select>
+        </label>
+        <section id="admin">
+            <h2>Admin</h2>
+            <p>Manage Stockroom data saved in this browser.</p>
+            <button data-action="generate">Generate sample data</button>
+            <button data-action="sales" class="danger">Clear all sales</button>
+            <button data-action="products" class="danger">Clear all products</button>
+            <button data-action="all" class="danger">Clear all data</button>
+            <p id="adminStatus" role="status"></p>
+        </section>
+    </dialog>
+    <dialog id="adminConfirm" aria-labelledby="confirmTitle" aria-describedby="confirmWarning">
+        <h2 id="confirmTitle"></h2>
+        <p id="confirmWarning"></p>
+        <div class="actions">
+            <button id="cancelAdmin" autofocus>Cancel</button>
+            <button id="confirmAdmin"></button>
+        </div>
+    </dialog>
+    <script src="script.js"></script>
+</body>
+</html>
